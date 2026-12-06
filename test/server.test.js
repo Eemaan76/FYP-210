@@ -1,3 +1,4 @@
+
 const { test, before, after } = require('node:test');
 const assert = require('node:assert');
 const fs = require('fs');
@@ -74,3 +75,4 @@ test('only .html files are served', async () => {
 
   assert.strictEqual(res.status, 404);
 });
+

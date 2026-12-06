@@ -1,3 +1,4 @@
+
 SRC_DIR := src
 OUT_DIR := out
 SOURCES := $(wildcard $(SRC_DIR)/*.md)
@@ -47,9 +48,12 @@ coverage: build ## the tests again, writing coverage/lcov.info for SonarQube
 
 package: test ## produce the versioned artifact
 	npm pack
+
 serve: build ## run the site as a service (settings from the environment)
 	node tools/server.js
+
 clean: ## remove all generated files
 	rm -rf $(OUT_DIR) coverage *.tgz
 
 ci: clean deps check lint test package ## everything, in pipeline order
+

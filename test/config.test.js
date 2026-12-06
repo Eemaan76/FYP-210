@@ -1,3 +1,4 @@
+
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { loadConfig } = require('../tools/config');
@@ -29,4 +30,5 @@ test('a bad PORT stops the service before it starts', () => {
     () => loadConfig({ PORT: 'eighty' }),
     /PORT must be a whole number/
   );
-})
+});
+
