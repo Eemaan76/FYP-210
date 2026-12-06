@@ -1,3 +1,4 @@
+
 SRC_DIR := src
 OUT_DIR := out
 SOURCES := $(wildcard $(SRC_DIR)/*.md)
@@ -55,3 +56,4 @@ clean: ## remove all generated files
 	rm -rf $(OUT_DIR) coverage *.tgz
 
 ci: clean deps check lint test package ## everything, in pipeline order
+
