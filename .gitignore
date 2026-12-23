@@ -25,3 +25,4 @@ out/
 *.tgz
 
 coverage/
+coverage/
