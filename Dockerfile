@@ -1,12 +1,12 @@
-# Dockerfile — Lab 09 model answer: small, cache-friendly, non-root.
+# Dockerfile — Lab 09: small, cache-friendly, non-root.
 FROM node:24-alpine
 WORKDIR /app
 
-# Dependencies first: this layer is rebuilt only when the lock file changes.
+# Dependencies first
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev
 
-# Then the code, and build the pages inside the image.
+# Copy source code and build pages
 COPY tools ./tools
 COPY src ./src
 RUN mkdir out && for f in src/*.md; do \
