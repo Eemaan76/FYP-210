@@ -1,0 +1,21 @@
+# compose.yaml — Task 3: the app and the database. One mistake is deliberate.
+services:
+  app:
+    build: .
+    ports:
+      - "8080:3000"
+    environment:
+      APP_ENV: compose
+      DB_URL: postgres://site:${DB_PASSWORD:?set DB_PASSWORD in .env}@localhost:5432/site
+    depends_on: [db]
+
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: site
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql
+
+volumes:
+  pgdata:
