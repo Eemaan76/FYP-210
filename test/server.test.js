@@ -5,7 +5,7 @@ const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const { once } = require('events');
-const { start, shutdown } = require('../tools/server');
+const { start, shutdown, boot } = require('../tools/server');
 
 let server, base;
 
@@ -51,4 +51,63 @@ test('a missing page is a 404', async () => {
 test('only .html files are served', async () => {
   const res = await fetch(`${base}/package.json`);
   assert.strictEqual(res.status, 404);
+});
+
+test('/visits without a database is a 503', async () => {
+  const res = await fetch(`${base}/visits`);
+  assert.strictEqual(res.status, 503);
+});
+
+test('/visits returns the count from the counter', async () => {
+  const counter = { hit: async () => 5 };
+  const s = start({ port: 0, siteDir: os.tmpdir(), appEnv: 'test' }, counter);
+  await once(s, 'listening');
+  const res = await fetch(`http://localhost:${s.address().port}/visits`);
+  const body = await res.json();
+  assert.strictEqual(body.visits, 5);
+  assert.strictEqual(body.served_by, os.hostname());
+  shutdown(s, 'test');
+  await once(s, 'close');
+});
+
+test('a database error is a 500, not a crash', async () => {
+  let ended = false;
+  const counter = {
+    hit: async () => { throw new Error('gone'); },
+    end: () => { ended = true; },
+  };
+  const s = start({ port: 0, siteDir: os.tmpdir(), appEnv: 'test' }, counter);
+  await once(s, 'listening');
+  const res = await fetch(`http://localhost:${s.address().port}/visits`);
+  assert.strictEqual(res.status, 500);
+  shutdown(s, 'test', counter);
+  await once(s, 'close');
+  assert.strictEqual(ended, true);
+});
+
+test('boot exits with 1 on invalid config or unreachable database', async () => {
+  const codes = [];
+  await boot({ PORT: 'eighty' }, { exit: (c) => codes.push(c) });
+  await boot(
+    { PORT: '0', DB_URL: 'postgres://site:pw@localhost:5432/site' },
+    {
+      exit: (c) => codes.push(c),
+      createCounter: () => ({
+        init: async () => {
+          throw new AggregateError([new Error('ECONNREFUSED ::1:5432')], 'connect');
+        },
+      }),
+    });
+  assert.deepStrictEqual(codes, [1, 1]);
+});
+
+test('boot starts the server and registers shutdown handlers', async () => {
+  const signals = [];
+  const s = await boot(
+    { PORT: '0', SITE_DIR: os.tmpdir(), APP_ENV: 'test' },
+    { onSignal: (sig) => signals.push(sig) });
+  await once(s, 'listening');
+  assert.deepStrictEqual(signals, ['SIGTERM', 'SIGINT']);
+  shutdown(s, 'test');
+  await once(s, 'close');
 });
