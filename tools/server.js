@@ -126,5 +126,5 @@ async function boot(env = process.env, {
 module.exports = { createServer, start, shutdown, boot };
 
 if (require.main === module) {
-  boot();
+  void boot();
 }
