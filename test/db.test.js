@@ -32,7 +32,12 @@ test('hit adds one in the database and returns the new count', async () => {
 });
 
 test('end closes the pool', async () => {
-  const pool = fakePool();
+  let onError = null;
+  const pool = Object.assign(fakePool(), {
+    on: (ev, fn) => { if (ev === 'error') onError = fn; },
+  });
   await visitCounter(pool).end();
+  assert.strictEqual(typeof onError, 'function');
+  onError(new Error('idle reset'));
   assert.deepStrictEqual(pool.sql, ['END']);
 });

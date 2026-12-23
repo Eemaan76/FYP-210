@@ -2,6 +2,7 @@
 // (factor VI), so every copy of the app sees one number and a restart
 // loses nothing. `pool` is a pg Pool; the tests pass in a fake one.
 function visitCounter(pool) {
+  if (pool.on) pool.on('error', () => {});
   return {
     // Two copies starting together can both try to create the table; the
     // loser gets 23505 (duplicate key). The table exists then, so carry on.
